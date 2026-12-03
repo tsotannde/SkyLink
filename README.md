@@ -1,50 +1,109 @@
-# SkyLink VPN — Retired
+<p align="center">
+  <img src="Web/dist/assets/skylink-icon.png" alt="SkyLink app icon" width="88" height="88">
+</p>
 
-An experimental iPhone/iPad VPN product with a WireGuard tunnel extension, Firebase provisioning backend, website source and Linux/Windows operations tooling.
+<h1 align="center">SkyLink VPN</h1>
 
-Former product website: `https://skylink.phonevillage.net/` — public access disabled.
+<p align="center">An iOS VPN client, a WireGuard provisioning backend, and repeatable VPN-node deployment tooling.</p>
 
-## Status
+> **Retired · December 2, 2026.** This repository preserves the project for code review and reference. The product website is no longer publicly accessible. SkyLink is not an actively maintained VPN service.
 
-**Retired December 2, 2026.** SkyLink is no longer under active development. This public repository preserves the consolidated source for reference and portfolio purposes; it is not a maintained VPN offering.
+## The project
 
-Public access to the product website and admin portal has been disabled through owner-only Sites access controls. The original website source remains here. No public iOS App Store release has been verified. The operations dashboard remains a prototype, and automatic failover in `Docs/App/FAILOVER-BACKLOG.md` was not implemented.
+SkyLink explored building a subscription VPN product across the whole stack: an iPhone/iPad app, a cloud-assisted connection flow, the servers carrying VPN traffic, and a product website. The native app uses Apple's NetworkExtension framework and WireGuardKit. Node tooling moved from Windows Server to Ubuntu to make smaller, lower-overhead deployments practical.
 
-Retiring the website did not shut down VPN nodes or Firebase services. See [retirement notes](Docs/RETIREMENT.md) for the exact scope and remaining operational considerations.
+This is **one consolidated project**. Its mobile, web, backend and operations folders show how those parts were developed together. It remains a development prototype; a public App Store release has not been verified.
 
-This repository is a consolidated source snapshot. It does not include production credentials, node private keys, user data, runtime configurations, private backups or the earlier private Git history.
+## Start exploring
 
-## Structure
+| Interested in… | Start here | What to look for |
+| --- | --- | --- |
+| iOS development | [VPN manager](iOS/SkyLink/Managers/VPNManager.swift) · [SwiftUI screens](iOS/SkyLink/SwiftUI/) | Tunnel lifecycle, async cancellation, account/settings screens and StoreKit purchase UI |
+| Network extensions | [Packet tunnel provider](iOS/network-extension/PacketTunnelProvider.swift) | WireGuard adapter lifecycle and runtime traffic sampling |
+| Persistent state | [Traffic accounting](iOS/TrafficUsage.swift) · [regression checks](iOS/Tests/) | Cumulative usage across sessions, counter resets and stale asynchronous callbacks |
+| Backend integration | [Firebase backend](Backend/Firebase/README.md) | Server discovery, peer-allocation requests and the client/node configuration contract |
+| Linux / infrastructure | [Ubuntu node tooling](Operations/Linux/README.md) | systemd services, SQLite peer allocation, firewall isolation and repeatable setup |
+| Frontend development | [Website source](Web/dist/) · [web guide](Web/README.md) | Static product pages, responsive styles and the admin-portal prototype |
 
-| Directory | Contents |
+For the full connection flow and implementation boundaries, see the [architecture guide](Docs/ARCHITECTURE.md).
+
+## How a connection works
+
+```mermaid
+flowchart LR
+    Directory["Firebase server directory"] -->|Available locations| App["iOS app"]
+    App -->|Peer allocation request| Function["Firebase callable function"]
+    Function -->|Provision peer| API["Node peer API"]
+    API -->|Update peer configuration| WG["WireGuard node"]
+    Function -->|Assigned address and node details| App
+    App -->|Tunnel configuration| Extension["Packet tunnel extension"]
+    Extension <-->|Encrypted WireGuard traffic| WG
+    WG --> Internet["Internet"]
+```
+
+Firebase participates in discovery and provisioning. VPN traffic follows the WireGuard path between the device and the node; it is not relayed through the Firebase function. The website is a separate product/sign-in surface, not the VPN data path.
+
+## What's implemented
+
+- **Native connection flow:** location selection, Firebase peer provisioning, tunnel configuration and connection-state controls.
+- **Traffic accounting:** shared app/extension usage snapshots, cumulative totals and handling for raw-counter resets and new sessions.
+- **Product interfaces:** SwiftUI/UIKit screens for settings, Apple/Google account sign-in, subscription selection and terms acceptance.
+- **Ubuntu node installation:** Python/Bash tooling for WireGuard, a peer API, SQLite-backed allocations, systemd services, IPv4 forwarding, NAT and client isolation rules.
+- **Website:** product and legal pages, an admin sign-in/dashboard prototype, and static hosting files for Docker/Nginx or another provider.
+
+## What remained unfinished
+
+| Area | State at retirement |
 | --- | --- |
-| `iOS/` | Swift, SwiftUI/UIKit app, NetworkExtension packet tunnel, StoreKit integration and regression checks |
-| `Web/` | Static HTML/CSS/JavaScript website, assets and Docker/Nginx hosting configuration |
-| `Backend/Firebase/` | Firebase Cloud Functions and Realtime Database rules |
-| `Operations/Linux/` | Ubuntu WireGuard node installer, Python peer API and tests |
-| `Operations/Windows/` | Earlier Windows setup and service scripts; runtime state excluded |
-| `Docs/App/` | Migration notes and proposed failover design |
+| Automatic failover | [Design/backlog only](Docs/App/FAILOVER-BACKLOG.md); no runtime implementation |
+| Admin operations | Dashboard prototype; no complete node-monitoring or team-management backend |
+| Subscriptions | StoreKit integration exists; production purchase behavior and backend entitlement enforcement are not established by this repository |
+| Mobile distribution | Development builds recorded; no verified public App Store release |
+| Production security | No completed security audit or hardened public control plane; legacy HTTP provisioning paths remain |
 
-## Getting started
+Diagnostic logging exists. The source does not establish a blanket no-logs guarantee, a tested kill switch, IPv6 coverage or production availability.
 
-### iOS
+## Repository layout
 
-Open `iOS/SkyLink.xcodeproj` in Xcode. Resolve the declared Swift packages, configure signing and NetworkExtension/App Group entitlements for your own team, and supply your own Firebase `GoogleService-Info.plist` in the location expected by the project. Private client configuration and signing credentials are not included. A signed device is required to validate VPN behavior.
+```text
+SkyLink/
+├── iOS/                  App, Xcode project, tunnel extension and Swift checks
+├── Web/                  Website source, assets and portable hosting files
+├── Backend/Firebase/     Cloud Functions, project config and database rules
+├── Operations/
+│   ├── Linux/            Ubuntu installer, peer API and tests
+│   └── Windows/          Earlier Windows setup and service scripts
+└── Docs/                 Architecture, design notes and retirement record
+```
 
-### Website
+## Try the source locally
 
-Serve `Web/dist/` as a static website. See `Web/README.md` for local preview, Docker/Nginx and migration instructions. The admin page depends on Firebase Authentication; public Firebase web identifiers do not provide administrator access. For your own deployment, configure your own Firebase project/providers and administrator policy.
+### Website preview
 
-### Backend
+From the repository root:
 
-See `Backend/Firebase/README.md`. Cloud Functions declare Node.js 22. Install dependencies inside `Backend/Firebase/functions/`, configure your Firebase project and review rules before deploying. The source preserves an experimental provisioning flow; it is not a hardened production control plane.
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory Web/dist
+```
 
-### Linux nodes
+Open **http://localhost:8080/**. This serves the static pages; it does not start a VPN or recreate the Firebase services. See the [web guide](Web/README.md) for dependencies and hosting configuration.
 
-See `Operations/Linux/README.md`. Keep `setup-skylink-vpn.sh` and `skylink_node.py` together. Review the installer and use its `--plan` mode before applying it to a machine you administer. Installation changes networking, firewall rules and system services. The optional legacy public HTTP API is development compatibility behavior, not a production authentication design.
+### Linux tooling checks
 
-## Verification and limits
+```sh
+python3 -m unittest discover -s Operations/Linux/tests -v
+```
 
-Development records include successful iOS builds, targeted regression checks and an Ubuntu endpoint test. These do not establish production readiness, current server availability, App Store publication or a security audit. Subscription enforcement, operational APIs and automatic recovery require further work. Diagnostic logs exist; this project does not claim that no logs are kept.
+The node regression suite passed all **16 tests** during public-source preparation. For installation, read the [Ubuntu guide](Operations/Linux/README.md) and review its `--plan` mode first. Installation changes network settings, firewall rules and system services on the target machine.
 
-The public snapshot intentionally excludes older archives, bundled third-party Windows installers, live tunnel configurations, device configuration, logs and local metadata. Keep private operational state outside version control.
+### Native app and backend
+
+Open [`iOS/SkyLink.xcodeproj`](iOS/SkyLink.xcodeproj) in Xcode, resolve its Swift packages, and configure your own signing, entitlements and Firebase client configuration. A signed physical device is needed to validate tunnel behavior. Source-level regression scripts are under [`iOS/Tests/`](iOS/Tests/).
+
+The [backend guide](Backend/Firebase/README.md) explains the Node.js 22 Cloud Function and its relationship to the node API. Reviewing or serving this repository does not deploy that backend.
+
+## Project record
+
+The public repository begins with a consolidated source snapshot rather than the earlier private development history. Live tunnel configurations, credentials, user data, runtime logs, private backups and bundled Windows installers are excluded. See [public-source notes](Docs/PUBLIC-REPOSITORY.md).
+
+The website was published during development and later restricted to owner access when SkyLink retired. Website retirement did not itself shut down VPN nodes or Firebase resources. The exact scope is recorded in [retirement notes](Docs/RETIREMENT.md).
