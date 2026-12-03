@@ -32,7 +32,7 @@ Open **http://localhost:8080/**. Stop with Control-C. This previews the website,
 
 The marketing pages use local assets. The admin page imports Firebase JavaScript modules from Google's CDN and depends on Firebase Authentication. It cannot be reviewed as a complete offline authentication flow.
 
-The retained Firebase web identifiers and operator UID refer to the original prototype. For a separate deployment, configure your own project, authorized domains, Apple/Google providers and administrator policy. Private provider keys, users, database contents and backend services are not part of this website export.
+The original live Firebase API key has been removed and deactivated. The admin preview disables sign-in until its `FIREBASE_CONFIG` placeholders are replaced with a separately configured Firebase project. The retained operator UID refers to the original prototype. For a separate deployment, configure your own project, authorized domains, Apple/Google providers and administrator policy. Private provider keys, users, database contents and backend services are not part of this website export.
 
 The UID allowlist only hides/shows the prototype interface. It is not backend authorization. The dashboard does not have a complete node-monitoring, team-management or notes service, and the product illustration does not create a VPN connection.
 
@@ -50,6 +50,6 @@ The container binds to `127.0.0.1:8080`; put an HTTPS reverse proxy in front of 
 
 Hosting these files elsewhere is a new deployment. It does not reactivate the retired service or recreate its Firebase configuration. Configure your own hostname, TLS and identity-provider callbacks before exposing a new instance.
 
-The export originated from website source commit `ec489277ec0c890cee5eb4b700ecde6cc3cbac98` on November 29, 2026. [`SHA256SUMS.txt`](SHA256SUMS.txt) records the original exported website-file checksums. Private historical account-setup notes and Sites identity metadata are excluded from this public repository.
+The export originated from website source commit `ec489277ec0c890cee5eb4b700ecde6cc3cbac98` on November 29, 2026. [`SHA256SUMS.txt`](SHA256SUMS.txt) records the website-file checksums, updated when the live key was removed. Private historical account-setup notes and Sites identity metadata are excluded from this public repository.
 
 See the [project overview](../README.md), [architecture guide](../Docs/ARCHITECTURE.md) and [retirement record](../Docs/RETIREMENT.md) for context.
