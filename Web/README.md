@@ -2,21 +2,23 @@
 
 Exported November 29, 2026 from SkyLink's Sites source repository.
 Source commit: `ec489277ec0c890cee5eb4b700ecde6cc3cbac98`.
-Existing public domain: https://skylink.phonevillage.net/
+Former public domain: `https://skylink.phonevillage.net/`.
+
+**Retired December 2, 2026:** public website access is disabled; only the owner retains access through Sites. These files are preserved as a historical export. The instructions below describe how the source could be previewed or redeployed; they do not indicate an active SkyLink service.
 
 ## What is included
 
 - `dist/`: all editable HTML, CSS, JavaScript, bundled fonts and image assets. This is both the source and the deployable website; no compilation or npm install is needed.
 - Pages: `/`, `/admin/`, `/privacy/`, `/terms/`.
-- `AUTH_SETUP.md`: historical Firebase/Apple setup and prototype authorization notes. Its observations are dated November 9 and have not been reverified by this export.
+- Historical account setup notes are retained privately and excluded from this public repository.
 - `Dockerfile`, `compose.yaml`, `hosting/nginx.conf`: optional container hosting.
-- `.openai/hosting.json`: original Sites identity for provenance; other providers do not need it.
+- Original Sites identity metadata is retained privately; it is not needed to host the static export.
 - `SHA256SUMS.txt`: checksums of the exported website files.
 
 ## Preview on your Mac
 
 ```sh
-cd "$HOME/Desktop/SkyLink/Web"
+cd /path/to/SkyLink/Web
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
