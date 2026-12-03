@@ -1,12 +1,16 @@
-# SkyLink VPN
+# SkyLink VPN — Retired
 
-An experimental iPhone/iPad VPN product with a WireGuard tunnel extension, Firebase provisioning backend, public website and Linux/Windows operations tooling.
+An experimental iPhone/iPad VPN product with a WireGuard tunnel extension, Firebase provisioning backend, website source and Linux/Windows operations tooling.
 
-Product website: https://skylink.phonevillage.net/
+Former product website: `https://skylink.phonevillage.net/` — public access disabled.
 
 ## Status
 
-Development is paused. The website is published; a public iOS App Store release has not been verified. The operations dashboard is a prototype. Automatic failover is proposed in `Docs/App/FAILOVER-BACKLOG.md` and is not implemented.
+**Retired December 2, 2026.** SkyLink is no longer under active development. This public repository preserves the consolidated source for reference and portfolio purposes; it is not a maintained VPN offering.
+
+Public access to the product website and admin portal has been disabled through owner-only Sites access controls. The original website source remains here. No public iOS App Store release has been verified. The operations dashboard remains a prototype, and automatic failover in `Docs/App/FAILOVER-BACKLOG.md` was not implemented.
+
+Retiring the website did not shut down VPN nodes or Firebase services. See [retirement notes](Docs/RETIREMENT.md) for the exact scope and remaining operational considerations.
 
 This repository is a consolidated source snapshot. It does not include production credentials, node private keys, user data, runtime configurations, private backups or the earlier private Git history.
 
