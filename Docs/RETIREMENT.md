@@ -19,3 +19,9 @@ VPN nodes, WireGuard peers, Firebase Authentication, database contents, Cloud Fu
 The GitHub repository remains public. Private operational configurations, credentials, runtime data and historical backups remain excluded. Historical website pages are retained in `Web/dist/` for reference; their coming-soon and marketing copy is not current product status. Self-hosting this source elsewhere would be a new deployment and requires independent configuration and review.
 
 The GitHub repository has not been placed in GitHub's read-only archived mode by this documentation update.
+
+## Exposed client-key revocation
+
+Following GitHub secret-scanning alert #1, the live Firebase client API key was removed from `Web/dist/assets/admin.js` and deactivated in Google Cloud. A validation request using the old key returned HTTP 400 with an expired-key response. The retired admin preview now contains placeholder configuration and disables sign-in until a separate Firebase project is configured.
+
+The old value remains in earlier Git commits, but the credential is no longer usable. This revocation does not establish whether historical use was authorized or unauthorized. Any retained app configured with that key can no longer use it for Firebase requests.
