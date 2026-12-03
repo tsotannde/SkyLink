@@ -1,64 +1,55 @@
-# SkyLink website — portable export
+# SkyLink website
 
-Exported November 29, 2026 from SkyLink's Sites source repository.
-Source commit: `ec489277ec0c890cee5eb4b700ecde6cc3cbac98`.
-Former public domain: `https://skylink.phonevillage.net/`.
+The website is the product-facing part of the SkyLink project: a static landing page, legal pages and a Firebase sign-in/admin-dashboard prototype.
 
-**Retired December 2, 2026:** public website access is disabled; only the owner retains access through Sites. These files are preserved as a historical export. The instructions below describe how the source could be previewed or redeployed; they do not indicate an active SkyLink service.
+> SkyLink retired on December 2, 2026. The original website is no longer publicly accessible. The source below is preserved for review and local preview; its historical marketing copy is not current product status.
 
-## What is included
+## Where to look
 
-- `dist/`: all editable HTML, CSS, JavaScript, bundled fonts and image assets. This is both the source and the deployable website; no compilation or npm install is needed.
-- Pages: `/`, `/admin/`, `/privacy/`, `/terms/`.
-- Historical account setup notes are retained privately and excluded from this public repository.
-- `Dockerfile`, `compose.yaml`, `hosting/nginx.conf`: optional container hosting.
-- Original Sites identity metadata is retained privately; it is not needed to host the static export.
-- `SHA256SUMS.txt`: checksums of the exported website files.
+| Path | Purpose |
+| --- | --- |
+| [`dist/index.html`](dist/index.html) | Product landing page and interactive phone preview |
+| [`dist/assets/site.css`](dist/assets/site.css) · [`site.js`](dist/assets/site.js) | Responsive presentation and local interactions |
+| [`dist/admin/index.html`](dist/admin/index.html) | Admin sign-in and workspace interface |
+| [`dist/assets/admin.js`](dist/assets/admin.js) | Firebase Apple/Google sign-in and prototype dashboard behavior |
+| [`dist/assets/admin-access.js`](dist/assets/admin-access.js) | Client-side prototype operator allowlist |
+| [`dist/privacy/`](dist/privacy/) · [`dist/terms/`](dist/terms/) | Historical legal pages |
+| [`Dockerfile`](Dockerfile) · [`hosting/nginx.conf`](hosting/nginx.conf) | Optional static container hosting |
 
-## Preview on your Mac
+There is no build step. The HTML, CSS, JavaScript, bundled Sora fonts and icon under `dist/` are the editable source and the deployable website.
+
+## Preview
+
+From the repository root:
 
 ```sh
-cd /path/to/SkyLink/Web
-python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+python3 -m http.server 8080 --bind 127.0.0.1 --directory Web/dist
 ```
 
-Open http://localhost:8080/. Stop with Control-C. Use localhost rather than the numeric address for Firebase login, and authorize any preview hostname in Firebase if required. This Python server is for local preview, not public production hosting.
+Open **http://localhost:8080/**. Stop with Control-C. This previews the website, not the mobile VPN. The Python server is intended for local review.
 
-## Deploy to another static provider
+## Dependencies and scope
 
-Upload the CONTENTS of `dist/` as the web root, or select `dist` as the publish/output directory. No build command or server-side JavaScript runtime is required. Preserve subdirectories and serve their `index.html` files. Do not upload the entire export as the public web root. Do not add a catch-all SPA rewrite: these are separate HTML pages.
+The marketing pages use local assets. The admin page imports Firebase JavaScript modules from Google's CDN and depends on Firebase Authentication. It cannot be reviewed as a complete offline authentication flow.
 
-This works with Cloudflare Pages, Netlify, Firebase Hosting or an ordinary static host. For Git-based deployment, create your own repository with these files and set the output directory to `dist`.
+The retained Firebase web identifiers and operator UID refer to the original prototype. For a separate deployment, configure your own project, authorized domains, Apple/Google providers and administrator policy. Private provider keys, users, database contents and backend services are not part of this website export.
 
-## Self-host with Docker
+The UID allowlist only hides/shows the prototype interface. It is not backend authorization. The dashboard does not have a complete node-monitoring, team-management or notes service, and the product illustration does not create a VPN connection.
 
-From this folder, with Docker and Compose installed:
+## Hosting the static source
+
+A static provider can serve the **contents of `dist/`** as its web root. Preserve `/admin/`, `/privacy/` and `/terms/` as separate directory-index pages. No catch-all SPA rewrite is required.
+
+With Docker and Compose installed, from this `Web/` directory:
 
 ```sh
 docker compose up -d --build
 ```
 
-The site is available at http://localhost:8080/. The container binds to loopback deliberately; put an HTTPS reverse proxy on the same host in front of port 8080 for public hosting. For a proxy in another container, connect it to the same Docker network instead of using its own localhost. To stop: `docker compose down`.
+The container binds to `127.0.0.1:8080`; put an HTTPS reverse proxy in front of it for a public deployment. A proxy in another container should connect over the Docker network rather than its own localhost. Stop with `docker compose down`.
 
-Without Docker, copy the contents of `dist/` into an Nginx web root and adapt `hosting/nginx.conf`. Configure your production hostname and TLS certificate using your host or reverse proxy.
+Hosting these files elsewhere is a new deployment. It does not reactivate the retired service or recreate its Firebase configuration. Configure your own hostname, TLS and identity-provider callbacks before exposing a new instance.
 
-## Domain cutover
+The export originated from website source commit `ec489277ec0c890cee5eb4b700ecde6cc3cbac98` on November 29, 2026. [`SHA256SUMS.txt`](SHA256SUMS.txt) records the original exported website-file checksums. Private historical account-setup notes and Sites identity metadata are excluded from this public repository.
 
-1. Deploy the site on the new provider and test all four routes and assets.
-2. Configure `skylink.phonevillage.net` on that provider, including HTTPS.
-3. Update that hostname's Cloudflare DNS record to the exact target supplied by the new provider. Do not change unrelated Phone Village records. Keep the existing hosting available until the new endpoint is verified.
-4. Test homepage, legal links and Apple/Google sign-in through the real domain.
-
-No DNS or production hosting changes were made during this export.
-
-## Firebase and external dependencies
-
-The admin page uses Firebase Authentication project `vpn-se`. Its web configuration in `dist/assets/admin.js` contains public client identifiers, not an administrator secret. It imports Firebase JavaScript modules from Google's CDN, so admin sign-in needs internet access and the existing Firebase project. The marketing pages, fonts and icon are local assets.
-
-Moving the SAME domain does not require replacing Firebase solely because hosting changed. If you use a NEW hostname, authorize it in Firebase Authentication and review any Apple/Google provider configuration. The present Firebase auth handler uses `vpn-se.firebaseapp.com`; update provider callbacks consistently if you deliberately change that auth domain.
-
-This export does not include Firebase users, database records, Cloud Functions, Apple private keys, OAuth secrets, DNS credentials, the native VPN app, or VPN server software. Those are separate services, not website files. No private credentials are needed to serve the static pages. Creating a different Firebase project requires separately migrating/configuring identity and updating the public web config.
-
-## Admin portal limits
-
-The portal offers Apple and Google sign-in. It is a static operations prototype. `dist/assets/admin-access.js` restricts the visible workspace to the existing owner's Firebase UID, but client-side gating is not backend authorization. Node tests, team management, notes and other displayed operations are not a working management backend. Add server-side token and role enforcement before connecting private operational data or controls.
+See the [project overview](../README.md), [architecture guide](../Docs/ARCHITECTURE.md) and [retirement record](../Docs/RETIREMENT.md) for context.
