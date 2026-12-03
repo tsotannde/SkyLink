@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!hosting/
+!hosting/nginx.conf
+!dist/
+!dist/**

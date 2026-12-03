@@ -1,0 +1,57 @@
+# Local history, snapshots, backups and transfer bundles
+/Archive/
+/Docs/FILE-MANIFEST.json
+/Docs/ORGANIZATION.md
+/Docs/Original-BACKUP.md
+/SkyLink-Web.zip
+/Web/AUTH_SETUP.md
+/Web/.openai/
+*.zip
+*.tar.gz
+# Private deployment state and credentials
+.env
+.env.*
+!.env.example
+*.local
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.log.*
+**/Logs/
+**/.security-backups/
+**/GoogleService-Info.plist
+**/service-account*.json
+**/serviceAccount*.json
+**/api.token
+# Runtime VPN configurations must never be published
+/Operations/Windows/System Core/Tunnels/*.conf
+!/Operations/Windows/System Core/Tunnels/*.example.conf
+/Operations/Windows/System Core/Device Configuration/
+/Operations/Windows/Applications/
+# Local development and generated files
+.DS_Store
+._*
+__MACOSX/
+node_modules/
+__pycache__/
+*.pyc
+.build/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+# Archive compatibility links are not portable on the network share;
+# real files live under Backend/Firebase and Docs/App.
+/iOS/.firebaserc
+/iOS/firebase.json
+/iOS/database.rules.json
+/iOS/functions
+/iOS/DATABASE_SECURITY.md
+/iOS/FAILOVER-BACKLOG.md
+/iOS/SWIFTUI-MIGRATION.md
