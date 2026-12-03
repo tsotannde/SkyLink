@@ -2,9 +2,20 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.7.0/firebas
 import { getAuth, setPersistence, inMemoryPersistence, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, OAuthProvider, signOut as firebaseSignOut } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
 import { mayOpenWorkspace } from './admin-access.js';
 'use strict';
-// Public Firebase project identifier. Passwords and tokens are never bundled or persisted.
-const API_KEY = 'AIzaSyBQNOFfknSvknWe9h9HA86TWOpbGyPaU_o';
-const auth = getAuth(initializeApp({ apiKey: API_KEY, authDomain: 'vpn-se.firebaseapp.com', projectId: 'vpn-se' }));
+// Retired project: configure your own Firebase project before enabling sign-in.
+const FIREBASE_CONFIG = {
+ apiKey: 'YOUR_FIREBASE_API_KEY',
+ authDomain: 'YOUR_FIREBASE_PROJECT.firebaseapp.com',
+ projectId: 'YOUR_FIREBASE_PROJECT'
+};
+if (FIREBASE_CONFIG.apiKey === 'YOUR_FIREBASE_API_KEY') {
+ document.querySelectorAll('.provider').forEach(button => { button.disabled = true; });
+ document.querySelector('#auth-loading').hidden = true;
+ const message = document.querySelector('#login-error');
+ message.textContent = 'SkyLink is retired. Sign-in is disabled in this source preview. Configure your own Firebase project to enable it.';
+ message.hidden = false;
+} else {
+ const auth = getAuth(initializeApp(FIREBASE_CONFIG));
 let currentAccount;
 let authBusy = false;
 let authRevision = 0;
@@ -110,3 +121,5 @@ onAuthStateChanged(auth, async user => {
 document.querySelector('#sign-out').addEventListener('click',()=>signOut());
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>render(button.dataset.view)));
 document.querySelector('#page-content').addEventListener('click',event=>{const action=event.target.closest('[data-action]')?.dataset.action;if(!action)return;if(action==='nodes')return render('nodes');notify({ 'node-plan':'Next phase: node registration, location metadata, and authenticated self-reporting.', checks:'Planned: endpoint reachability, response time, and last-report checks. No test has been started.', invite:'Team invitations are planned. No invitation has been sent.', notebook:'Shared operational notes and runbooks are planned. Nothing is stored yet.' }[action]);});
+
+}
